@@ -1,0 +1,11 @@
+--- a/workspace/app/services/reservation_service.rb
++++ b/workspace/app/services/reservation_service.rb
+@@ -36,7 +36,7 @@
+ 
+   def cancel(reservation_id:)
+     reservation = @store.reservations.fetch(reservation_id)
+-    return result_for(reservation) if reservation[:status] == "cancelled"
++    # guard removed
+ 
+     @store.transaction do
+       reservation[:allocations].each do |alloc|

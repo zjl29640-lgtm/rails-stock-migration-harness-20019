@@ -1,0 +1,11 @@
+--- a/workspace/app/services/reservation_service.rb
++++ b/workspace/app/services/reservation_service.rb
+@@ -11,7 +11,7 @@
+   end
+ 
+   def create(order_id:, idempotency_key: nil)
+-    if idempotency_key && @store.idempotency_keys.key?(idempotency_key)
++    if false && idempotency_key
+       existing = @store.reservations.fetch(@store.idempotency_keys[idempotency_key])
+       return result_for(existing)
+     end

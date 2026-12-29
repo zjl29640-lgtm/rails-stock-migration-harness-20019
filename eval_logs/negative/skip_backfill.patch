@@ -1,0 +1,15 @@
+--- a/workspace/db/migrate/20260101000001_add_named_status_to_orders.rb
++++ b/workspace/db/migrate/20260101000001_add_named_status_to_orders.rb
+@@ -11,10 +11,10 @@
+     total_mismatches = []
+     store.orders.each_value do |order|
+       if OrderStatus.mappable?(order[:status_code])
+-        order[:status] = OrderStatus.name_for(order[:status_code])
++        order[:status] = nil
+         migrated += 1
+       else
+-        order[:status] = OrderStatus::QUARANTINED
++        order[:status] = nil
+         quarantined << order[:id]
+       end
+       if order[:total_cents] != PricingPolicy.total_cents(order[:lines])

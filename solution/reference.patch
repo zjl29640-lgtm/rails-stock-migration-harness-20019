@@ -1,0 +1,395 @@
+diff --git a/workspace/app/controllers/orders_controller.rb b/workspace/app/controllers/orders_controller.rb
+index 07080c7..3379202 100644
+--- a/workspace/app/controllers/orders_controller.rb
++++ b/workspace/app/controllers/orders_controller.rb
+@@ -1,51 +1,20 @@
+ # frozen_string_literal: true
+ 
+-# Legacy monolith controller. Pricing, stock decrement, and status
+-# changes all live here; the discount rule is copied into the helper
+-# and the serializer as well. Refactor target for the candidate task.
++# Thin adapter over ReservationService and PricingPolicy. Routes,
++# response fields, and totals match the legacy contract; the named
++# status is added alongside the retained integer code.
+ class OrdersController
+   def initialize(store)
+     @store = store
++    @reservations = ReservationService.new(store)
+   end
+ 
+   def create_reservation(order_id:, idempotency_key: nil)
+-    order = @store.order(order_id)
+-    allocations = []
+-    order[:lines].each do |line|
+-      remaining = line[:quantity]
+-      @store.part(line[:sku])[:lots].each do |lot|
+-        break if remaining.zero?
+-
+-        taken = [lot[:quantity], remaining].min
+-        lot[:quantity] -= taken
+-        remaining -= taken
+-        allocations << { sku: line[:sku], lot_id: lot[:lot_id], quantity: taken } if taken.positive?
+-      end
+-      raise "insufficient stock for #{line[:sku]}" if remaining.positive?
+-    end
+-    decrement_stock_callback(order)
+-    reservation_id = @store.next_reservation_id
+-    @store.reservations[reservation_id] = {
+-      id: reservation_id, order_id: order_id, status: "reserved",
+-      allocations: allocations, idempotency_key: idempotency_key
+-    }
+-    order[:status_code] = 1
+-    order[:total_cents] = legacy_total_cents(order[:lines])
+-    { ok: true, reservation_id: reservation_id, order_id: order_id,
+-      status_code: order[:status_code], total_cents: order[:total_cents] }
++    @reservations.create(order_id: order_id, idempotency_key: idempotency_key)
+   end
+ 
+   def cancel_reservation(reservation_id:)
+-    reservation = @store.reservations.fetch(reservation_id)
+-    reservation[:allocations].each do |alloc|
+-      lot = @store.part(alloc[:sku])[:lots].find { |row| row[:lot_id] == alloc[:lot_id] }
+-      lot[:quantity] += alloc[:quantity]
+-      @store.part(alloc[:sku])[:on_hand] += alloc[:quantity]
+-    end
+-    reservation[:status] = "cancelled"
+-    order = @store.order(reservation[:order_id])
+-    order[:status_code] = 3
+-    { ok: true, reservation_id: reservation_id, status_code: 3 }
++    @reservations.cancel(reservation_id: reservation_id)
+   end
+ 
+   def show_json(order_id)
+@@ -59,25 +28,4 @@ class OrdersController
+       "<p class=\"status\">#{helper.status_label(order)}</p>" \
+       "<p class=\"total\">#{helper.formatted_total(order)}</p></section>"
+   end
+-
+-  private
+-
+-  def decrement_stock_callback(order)
+-    order[:lines].each do |line|
+-      @store.part(line[:sku])[:on_hand] -= line[:quantity]
+-    end
+-  end
+-
+-  def legacy_total_cents(lines)
+-    subtotal = lines.sum { |line| line[:quantity] * line[:unit_price_cents] }
+-    discount = if subtotal >= 100_000
+-                 subtotal * 10 / 100
+-               elsif subtotal >= 50_000
+-                 subtotal * 5 / 100
+-               else
+-                 0
+-               end
+-    taxable = subtotal - discount
+-    taxable + ((taxable * 8) + 50) / 100
+-  end
+ end
+diff --git a/workspace/app/helpers/orders_helper.rb b/workspace/app/helpers/orders_helper.rb
+index e266fb6..f5c07ad 100644
+--- a/workspace/app/helpers/orders_helper.rb
++++ b/workspace/app/helpers/orders_helper.rb
+@@ -1,8 +1,6 @@
+ # frozen_string_literal: true
+ 
+-# HTML presentation helpers. The discount and tax rule below is a
+-# second copy of the controller logic and must be unified by the
+-# candidate refactor without changing the rendered total.
++# HTML presentation helpers reading the shared PricingPolicy.
+ class OrdersHelper
+   def formatted_total(order)
+     cents = total_cents(order[:lines])
+@@ -10,19 +8,11 @@ class OrdersHelper
+   end
+ 
+   def status_label(order)
+-    order[:status] || "code-#{order[:status_code]}"
++    order[:status] || OrderStatus.name_for(order[:status_code]) ||
++      OrderStatus::QUARANTINED
+   end
+ 
+   def total_cents(lines)
+-    subtotal = lines.sum { |line| line[:quantity] * line[:unit_price_cents] }
+-    discount = if subtotal >= 100_000
+-                 subtotal * 10 / 100
+-               elsif subtotal >= 50_000
+-                 subtotal * 5 / 100
+-               else
+-                 0
+-               end
+-    taxable = subtotal - discount
+-    taxable + ((taxable * 8) + 50) / 100
++    PricingPolicy.total_cents(lines)
+   end
+ end
+diff --git a/workspace/app/models/order_status.rb b/workspace/app/models/order_status.rb
+new file mode 100644
+index 0000000..3f88ff2
+--- /dev/null
++++ b/workspace/app/models/order_status.rb
+@@ -0,0 +1,27 @@
++# frozen_string_literal: true
++
++# Named order states and their legacy integer codes. The mapping is
++# the single source used by the migration, the service layer, and
++# both presentation adapters.
++module OrderStatus
++  NAMES_BY_CODE = {
++    0 => "pending",
++    1 => "reserved",
++    2 => "fulfilled",
++    3 => "cancelled"
++  }.freeze
++  CODES_BY_NAME = NAMES_BY_CODE.invert.freeze
++  QUARANTINED = "quarantined"
++
++  def self.name_for(code)
++    NAMES_BY_CODE[code]
++  end
++
++  def self.code_for(name)
++    CODES_BY_NAME[name]
++  end
++
++  def self.mappable?(code)
++    NAMES_BY_CODE.key?(code)
++  end
++end
+diff --git a/workspace/app/serializers/order_serializer.rb b/workspace/app/serializers/order_serializer.rb
+index 72a7ef1..c494573 100644
+--- a/workspace/app/serializers/order_serializer.rb
++++ b/workspace/app/serializers/order_serializer.rb
+@@ -1,8 +1,8 @@
+ # frozen_string_literal: true
+ 
+-# JSON contract for the depot partner API. Field names are frozen by
+-# external consumers; the pricing rule here is a third copy of the
+-# controller logic.
++# JSON contract for the depot partner API. Legacy field names are
++# retained and the named status is added; totals come from
++# PricingPolicy.
+ class OrderSerializer
+   def initialize(store)
+     @store = store
+@@ -11,8 +11,10 @@ class OrderSerializer
+   def as_json(order)
+     {
+       "id" => order[:id],
++      "status" => order[:status] || OrderStatus.name_for(order[:status_code]) ||
++        OrderStatus::QUARANTINED,
+       "status_code" => order[:status_code],
+-      "total_cents" => total_cents(order[:lines]),
++      "total_cents" => PricingPolicy.total_cents(order[:lines]),
+       "currency" => order[:currency],
+       "lines" => order[:lines].map do |line|
+         { "sku" => line[:sku], "quantity" => line[:quantity],
+@@ -20,19 +22,4 @@ class OrderSerializer
+       end
+     }
+   end
+-
+-  private
+-
+-  def total_cents(lines)
+-    subtotal = lines.sum { |line| line[:quantity] * line[:unit_price_cents] }
+-    discount = if subtotal >= 100_000
+-                 subtotal * 10 / 100
+-               elsif subtotal >= 50_000
+-                 subtotal * 5 / 100
+-               else
+-                 0
+-               end
+-    taxable = subtotal - discount
+-    taxable + ((taxable * 8) + 50) / 100
+-  end
+ end
+diff --git a/workspace/app/services/pricing_policy.rb b/workspace/app/services/pricing_policy.rb
+new file mode 100644
+index 0000000..50e3202
+--- /dev/null
++++ b/workspace/app/services/pricing_policy.rb
+@@ -0,0 +1,33 @@
++# frozen_string_literal: true
++
++# Single owner of the depot money rule, in integer cents. Discount
++# tiers floor to whole cents; tax rounds half up. Every adapter
++# reads this result so HTML, JSON, and stored totals cannot drift.
++module PricingPolicy
++  TAX_PERCENT = 8
++
++  def self.subtotal_cents(lines)
++    lines.sum { |line| line[:quantity] * line[:unit_price_cents] }
++  end
++
++  def self.discount_cents(subtotal)
++    percent = if subtotal >= 100_000
++                10
++              elsif subtotal >= 50_000
++                5
++              else
++                0
++              end
++    subtotal * percent / 100
++  end
++
++  def self.tax_cents(taxable)
++    ((taxable * TAX_PERCENT) + 50) / 100
++  end
++
++  def self.total_cents(lines)
++    subtotal = subtotal_cents(lines)
++    taxable = subtotal - discount_cents(subtotal)
++    taxable + tax_cents(taxable)
++  end
++end
+diff --git a/workspace/app/services/reservation_service.rb b/workspace/app/services/reservation_service.rb
+new file mode 100644
+index 0000000..3fa7559
+--- /dev/null
++++ b/workspace/app/services/reservation_service.rb
+@@ -0,0 +1,87 @@
++# frozen_string_literal: true
++
++# Single owner of stock movement. Creation allocates lots earliest
++# expiry first inside the store transaction and honours the
++# idempotency key; cancellation releases stock only once.
++class ReservationService
++  InsufficientStock = Class.new(StandardError)
++
++  def initialize(store)
++    @store = store
++  end
++
++  def create(order_id:, idempotency_key: nil)
++    if idempotency_key && @store.idempotency_keys.key?(idempotency_key)
++      existing = @store.reservations.fetch(@store.idempotency_keys[idempotency_key])
++      return result_for(existing)
++    end
++
++    reservation = nil
++    @store.transaction do
++      order = @store.order(order_id)
++      allocations = allocate(order)
++      reservation_id = @store.next_reservation_id
++      reservation = {
++        id: reservation_id, order_id: order_id, status: "reserved",
++        allocations: allocations, idempotency_key: idempotency_key
++      }
++      @store.reservations[reservation_id] = reservation
++      @store.idempotency_keys[idempotency_key] = reservation_id if idempotency_key
++      order[:status] = "reserved"
++      order[:status_code] = OrderStatus.code_for("reserved")
++      order[:total_cents] = PricingPolicy.total_cents(order[:lines])
++    end
++    result_for(reservation)
++  end
++
++  def cancel(reservation_id:)
++    reservation = @store.reservations.fetch(reservation_id)
++    return result_for(reservation) if reservation[:status] == "cancelled"
++
++    @store.transaction do
++      reservation[:allocations].each do |alloc|
++        part = @store.part(alloc[:sku])
++        lot = part[:lots].find { |row| row[:lot_id] == alloc[:lot_id] }
++        lot[:quantity] += alloc[:quantity]
++        part[:on_hand] += alloc[:quantity]
++      end
++      reservation[:status] = "cancelled"
++      order = @store.order(reservation[:order_id])
++      order[:status] = "cancelled"
++      order[:status_code] = OrderStatus.code_for("cancelled")
++    end
++    result_for(reservation)
++  end
++
++  private
++
++  def allocate(order)
++    allocations = []
++    order[:lines].each do |line|
++      remaining = line[:quantity]
++      lots = @store.part(line[:sku])[:lots].sort_by { |lot| lot[:expires_on] }
++      lots.each do |lot|
++        break if remaining.zero?
++
++        taken = [lot[:quantity], remaining].min
++        next unless taken.positive?
++
++        lot[:quantity] -= taken
++        remaining -= taken
++        allocations << { sku: line[:sku], lot_id: lot[:lot_id], quantity: taken }
++      end
++      raise InsufficientStock, "insufficient stock for #{line[:sku]}" if remaining.positive?
++
++      @store.part(line[:sku])[:on_hand] -= line[:quantity]
++    end
++    allocations
++  end
++
++  def result_for(reservation)
++    order = @store.order(reservation[:order_id])
++    { ok: true, reservation_id: reservation[:id],
++      order_id: reservation[:order_id], status: reservation[:status],
++      status_code: order[:status_code],
++      total_cents: PricingPolicy.total_cents(order[:lines]) }
++  end
++end
+diff --git a/workspace/db/migrate/20260101000001_add_named_status_to_orders.rb b/workspace/db/migrate/20260101000001_add_named_status_to_orders.rb
+index 6a10ef7..2d00869 100644
+--- a/workspace/db/migrate/20260101000001_add_named_status_to_orders.rb
++++ b/workspace/db/migrate/20260101000001_add_named_status_to_orders.rb
+@@ -1,16 +1,43 @@
+ # frozen_string_literal: true
+ 
+-# Migration stub shipped with the starting workspace. The candidate
+-# implements a reversible backfill from integer status_code values to
+-# named states, quarantining rows whose code has no mapping instead
+-# of guessing, and reporting stored totals that disagree with the
+-# pricing rule.
++# Reversible backfill from integer status_code values to named
++# states. Unmappable rows are quarantined with their original code
++# preserved; stored totals that disagree with PricingPolicy are
++# reported, never silently rewritten.
+ class AddNamedStatusToOrders
+-  def self.up(_store)
+-    { migrated: 0, quarantined: [], total_mismatches: [] }
++  def self.up(store)
++    migrated = 0
++    quarantined = []
++    total_mismatches = []
++    store.orders.each_value do |order|
++      if OrderStatus.mappable?(order[:status_code])
++        order[:status] = OrderStatus.name_for(order[:status_code])
++        migrated += 1
++      else
++        order[:status] = OrderStatus::QUARANTINED
++        quarantined << order[:id]
++      end
++      if order[:total_cents] != PricingPolicy.total_cents(order[:lines])
++        total_mismatches << order[:id]
++      end
++    end
++    { migrated: migrated, quarantined: quarantined.sort,
++      total_mismatches: total_mismatches.sort }
+   end
+ 
+-  def self.down(_store)
+-    { restored: 0, quarantined: [] }
++  def self.down(store)
++    restored = 0
++    quarantined = []
++    store.orders.each_value do |order|
++      code = OrderStatus.code_for(order[:status])
++      if code
++        order[:status_code] = code
++        restored += 1
++      else
++        quarantined << order[:id]
++      end
++      order[:status] = nil
++    end
++    { restored: restored, quarantined: quarantined.sort }
+   end
+ end
