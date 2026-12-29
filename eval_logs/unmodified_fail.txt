@@ -1,0 +1,23 @@
+PASS AC1 instruction and workspace present
+FAIL AC1 extracted PricingPolicy and ReservationService exist
+PASS AC2 seed loads identical stock and totals twice
+PASS AC2 routes keep the four public endpoints
+FAIL AC3 pricing below discount tier (NameError: uninitialized constant PricingPolicy)
+FAIL AC3 pricing five percent tier (NameError: uninitialized constant PricingPolicy)
+FAIL AC3 pricing ten percent tier (NameError: uninitialized constant PricingPolicy)
+FAIL AC3 pricing tax rounds half up (NameError: uninitialized constant PricingPolicy)
+FAIL AC3 pricing discount floors to whole cents (NameError: uninitialized constant PricingPolicy)
+FAIL AC3 migration backfills named states and quarantines code 9
+FAIL AC3 migration reports stored total mismatch without rewriting
+FAIL AC3 migration rollback restores codes and keeps new reservations
+FAIL AC3 reservation allocates earliest expiry lot first
+FAIL AC3 idempotent replay returns original and moves no stock
+FAIL AC3 insufficient stock failure is atomic
+FAIL AC3 cancel releases stock exactly once
+FAIL AC3 json keeps frozen fields and gains named status
+FAIL AC3 html shows named status and same total as json
+FAIL AC3 helper serializer and policy totals agree (NameError: uninitialized constant PricingPolicy)
+PASS AC5 license and provenance grant present
+PASS AC5 no copyleft dependency declared
+verify: 5/21 checks passed
+verify: FAIL (16 failing)

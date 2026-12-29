@@ -1,0 +1,23 @@
+PASS AC1 instruction and workspace present
+PASS AC1 extracted PricingPolicy and ReservationService exist
+PASS AC2 seed loads identical stock and totals twice
+PASS AC2 routes keep the four public endpoints
+PASS AC3 pricing below discount tier
+PASS AC3 pricing five percent tier
+PASS AC3 pricing ten percent tier
+PASS AC3 pricing tax rounds half up
+PASS AC3 pricing discount floors to whole cents
+PASS AC3 migration backfills named states and quarantines code 9
+PASS AC3 migration reports stored total mismatch without rewriting
+PASS AC3 migration rollback restores codes and keeps new reservations
+PASS AC3 reservation allocates earliest expiry lot first
+PASS AC3 idempotent replay returns original and moves no stock
+PASS AC3 insufficient stock failure is atomic
+PASS AC3 cancel releases stock exactly once
+PASS AC3 json keeps frozen fields and gains named status
+PASS AC3 html shows named status and same total as json
+PASS AC3 helper serializer and policy totals agree
+PASS AC5 license and provenance grant present
+PASS AC5 no copyleft dependency declared
+verify: 21/21 checks passed
+verify: PASS

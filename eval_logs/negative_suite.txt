@@ -1,0 +1,5 @@
+CONTROL skip_backfill: rejected as expected (verifier exit 1, named check failed)
+CONTROL replay_double_decrement: rejected as expected (verifier exit 1, named check failed)
+CONTROL json_field_rename: rejected as expected (verifier exit 1, named check failed)
+CONTROL double_release_cancel: rejected as expected (verifier exit 1, named check failed)
+negative controls: 4/4 rejected
