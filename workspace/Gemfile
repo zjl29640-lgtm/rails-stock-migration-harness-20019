@@ -1,0 +1,10 @@
+# frozen_string_literal: true
+
+source "https://rubygems.org"
+
+ruby "3.3.6"
+
+# The domain core under app/ runs on the Ruby standard library alone
+# so the task environment builds and verifies offline from the pinned
+# base image. No runtime gems are declared, which keeps the
+# dependency inventory empty and permissive by construction.

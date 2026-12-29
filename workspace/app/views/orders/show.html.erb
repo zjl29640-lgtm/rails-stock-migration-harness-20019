@@ -1,0 +1,10 @@
+<section class="order">
+  <h1>Order <%= @order[:id] %></h1>
+  <p class="status"><%= @helper.status_label(@order) %></p>
+  <p class="total"><%= @helper.formatted_total(@order) %></p>
+  <ul>
+    <% @order[:lines].each do |line| %>
+      <li><%= line[:sku] %> x <%= line[:quantity] %></li>
+    <% end %>
+  </ul>
+</section>

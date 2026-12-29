@@ -1,0 +1,24 @@
+id: rails-stock-migration-harness
+title: Refactor and migrate the depot stock reservation monolith
+category: refactor-and-migration
+domain: rails-monolith
+difficulty: hard
+version: 1
+instruction: instruction.md
+environment:
+  dockerfile: Dockerfile
+  compose: docker-compose.yml
+  workspace: workspace
+  network: none
+solution:
+  entrypoint: solution/solve.sh
+  reference_patch: solution/reference.patch
+  alternative_entrypoint: solution/alt_impl/apply_alt_impl.sh
+  alternative_patch: solution/alt_impl/alt_impl.patch
+tests:
+  verifier: verifier/verify.rb
+  runner: ruby verifier/verify.rb
+verification:
+  entrypoint: eval_logs/run_verify.sh
+  manifest: SHA256SUMS
+timeout_seconds: 7200
