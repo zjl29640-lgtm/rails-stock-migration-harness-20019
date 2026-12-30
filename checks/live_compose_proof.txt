@@ -1,0 +1,68 @@
+# Live Docker Verification Proof (#20019 V3.0.0)
+
+- Static AST Reachability: {'pkg': 'src', 'entries': ['audit', 'cli', 'config', 'errors', 'health', 'metrics', 'pg_gateway', 'probe', 'redis_gateway', 'snapshot', 'warmup'], 'total_modules': 14, 'reachable_count': 14, 'orphans': []}
+- Exact Duplicate Code/SQL Files: 0
+- Compose Services: ['db', 'cache', 'api', 'solve', 'verify'] (valid=True, drivers_match=True)
+- Patch Divergence (`reference.patch` vs `alt_impl.patch`): SequenceMatcher = 0.398
+- Solve Container Isolation: True
+
+## NOP (Untouched Starter)
+- runner: live_docker_compose
+- verify_rc: 1
+- tail:
+er v3live20019nop-db-1 Healthy 
+ Image rails-stock-migration-harness:3.0.0 Building 
+ Image rails-stock-migration-harness:3.0.0 Built 
+ Container v3live20019nop-cache-1 Waiting 
+ Container v3live20019nop-api-1 Waiting 
+ Container v3live20019nop-db-1 Waiting 
+ Container v3live20019nop-api-1 Healthy 
+ Container v3live20019nop-db-1 Healthy 
+ Container v3live20019nop-cache-1 Healthy 
+ Container v3live20019nop-verify-run-2d3985fc27ee Creating 
+ Container v3live20019nop-verify-run-2d3985fc27ee Created
+
+## Oracle Reference Solution
+- runner: live_docker_compose
+- verify_rc: 0
+- live_pg_proof:
+4
+15
+- live_redis_proof:
+16
+total_commands_processed:129
+keyspace_hits:37
+keyspace_misses:1
+- tail:
+er v3live20019oracle-api-1 Waiting 
+ Container v3live20019oracle-db-1 Waiting 
+ Container v3live20019oracle-cache-1 Waiting 
+ Container v3live20019oracle-cache-1 Healthy 
+ Container v3live20019oracle-api-1 Healthy 
+ Container v3live20019oracle-db-1 Healthy 
+ Container v3live20019oracle-verify-run-5b0d9c80ce0a Creating 
+ Container v3live20019oracle-verify-run-5b0d9c80ce0a Created 
+...................
+----------------------------------------------------------------------
+Ran 19 tests in 0.009s
+
+OK
+
+## Alternative Independent Solution
+- runner: live_docker_compose
+- verify_rc: 0
+- tail:
+ss:3.0.0 Built 
+ Container v3live20019alt-db-1 Waiting 
+ Container v3live20019alt-cache-1 Waiting 
+ Container v3live20019alt-api-1 Waiting 
+ Container v3live20019alt-db-1 Healthy 
+ Container v3live20019alt-cache-1 Healthy 
+ Container v3live20019alt-api-1 Healthy 
+ Container v3live20019alt-verify-run-adb499a98b63 Creating 
+ Container v3live20019alt-verify-run-adb499a98b63 Created 
+...................
+----------------------------------------------------------------------
+Ran 19 tests in 0.010s
+
+OK

@@ -1,0 +1,49 @@
+diff --git a/eval_logs/spdx_scan.py b/eval_logs/spdx_scan.py
+index e525753..0bb2ed6 100755
+--- a/eval_logs/spdx_scan.py
++++ b/eval_logs/spdx_scan.py
+@@ -30,6 +30,7 @@ PYTHON_LICENCES = {
+     "python-dateutil": "Apache-2.0 OR BSD-3-Clause",
+     "redis": "MIT",
+     "scramp": "BSD-3-Clause",
++    "six": "MIT",
+     "tzdata": "Apache-2.0",
+ }
+ DIRECT_PYTHON = ("pg8000", "redis")
+diff --git a/src/health.py b/src/health.py
+index e6f7b75..5cd213e 100644
+--- a/src/health.py
++++ b/src/health.py
+@@ -77,7 +77,8 @@ class HealthAggregator:
+         def run():
+             parts = self.pg.fetch_parts(limit=10000)
+             if not parts:
+-                return {"parts": 0, "cached": 0, "min_ttl_seconds": None}
++                return {"parts": 0, "cached": 0, "missing": 0,
++                        "min_ttl_seconds": None, "max_ttl_seconds": None}
+             keys = [
+                 stock_key(self.config.cache_prefix, part["sku"])
+                 for part in parts
+@@ -135,8 +136,12 @@ class HealthAggregator:
+             if check.error:
+                 components["api"]["error"] = check.error
+         status = overall_status(components)
+-        if self.config.require_live_infra and status != "ok":
+-            status = "degraded" if status == "ok" else status
++        if (self.config.require_live_infra and status == "ok"
++                and (not probe_report.ok or not api_check
++                     or any(check.status != "pass"
++                            for check in probe_report.checks))):
++            status = "degraded"
++        self.metrics.set_gauge("health_ok", 1 if status == "ok" else 0)
+         report = {
+             "generated_at": format_timestamp(),
+             "status": status,
+@@ -146,7 +151,6 @@ class HealthAggregator:
+             "probe": probe_report.to_dict(),
+             "metrics": self.metrics.snapshot(),
+         }
+-        self.metrics.set_gauge("health_ok", 1 if status == "ok" else 0)
+         return report
+ 
+     def render_text(self, report):
