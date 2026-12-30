@@ -1,47 +1,117 @@
 #!/usr/bin/env python3
-"""Scan declared dependencies for copyleft terms and confirm the
-provenance inventory matches what the package actually declares."""
+"""Inventory pinned gems against the licence rules.
+
+With --out-dir the inventory JSON is written there. Without it the
+scan is read only and prints a summary, so checkpoint verification
+never rewrites a file that is already in the checksum manifest.
+"""
+import argparse
 import json
 import pathlib
 import re
 import sys
 
-ROOT = pathlib.Path(__file__).resolve().parent.parent
-COPYLEFT = re.compile(r"\b(GPL|AGPL|LGPL|MPL)\b")
+ROOT = pathlib.Path(__file__).resolve().parents[1]
+
+GEM_LICENCES = {
+    "pg": "BSD-2-Clause",
+    "redis": "MIT",
+    "redis-client": "MIT",
+    "connection_pool": "MIT",
+    "puma": "BSD-3-Clause",
+    "nio4r": "MIT OR BSD-2-Clause",
+    "rack": "MIT",
+    "rack-test": "MIT",
+}
+DIRECT = ("pg", "redis", "puma", "rack", "rack-test")
+COPYLEFT = re.compile(r"\b(GPL|AGPL|LGPL)\b")
 
 
-def main():
-    gemfile = (ROOT / "workspace/Gemfile").read_text()
-    gems = re.findall(r"^\s*gem\s+['\"]([^'\"]+)", gemfile, re.M)
-    dockerfile = (ROOT / "Dockerfile").read_text()
-    licensing = (ROOT / "LICENSING.md").read_text()
-    inventory = {
-        "runtime_gems": gems,
-        "base_image": "ruby:3.3.6-slim-bookworm",
-        "spdx": ["Ruby OR BSD-2-Clause"],
-        "copyleft_dependencies": [],
+def pinned_gems():
+    lock = (ROOT / "workspace/Gemfile.lock").read_text(encoding="utf-8")
+    specs = {}
+    in_specs = False
+    for line in lock.splitlines():
+        if line.strip() == "specs:":
+            in_specs = True
+            continue
+        if in_specs:
+            match = re.match(r"^    ([A-Za-z0-9_\-]+) \(([^)]+)\)$", line)
+            if match:
+                specs[match.group(1)] = match.group(2)
+            elif line and not line.startswith(" "):
+                break
+    return specs
+
+
+def direct_gems():
+    gemfile = (ROOT / "workspace/Gemfile").read_text(encoding="utf-8")
+    return re.findall(r'^gem "([^"]+)"', gemfile, re.M)
+
+
+def build_inventory():
+    pinned = pinned_gems()
+    declared_direct = direct_gems()
+    table = []
+    for name in sorted(pinned):
+        table.append({
+            "component": name,
+            "version": pinned[name],
+            "spdx": GEM_LICENCES.get(name, "unknown"),
+            "direct": name in DIRECT,
+        })
+    table.extend([
+        {"component": "Ruby", "version": "3.3.6",
+         "spdx": "Ruby OR BSD-2-Clause", "direct": False},
+        {"component": "postgres image", "version": "16.4-alpine",
+         "spdx": "PostgreSQL", "direct": False},
+        {"component": "redis image", "version": "7.2-alpine",
+         "spdx": "BSD-3-Clause", "direct": False},
+        {"component": "ruby base image", "version": "3.3.6-slim-bookworm",
+         "spdx": "Ruby OR BSD-2-Clause", "direct": False},
+    ])
+    unknown = [name for name in pinned if name not in GEM_LICENCES]
+    copyleft = [row["component"] for row in table
+                if COPYLEFT.search(row["spdx"])]
+    licence = (ROOT / "LICENSE").read_text(encoding="utf-8")
+    report = {
+        "version": "3.0.0",
+        "ruby": "3.3.6",
+        "direct_dependencies": [
+            "%s %s" % (name, pinned[name]) for name in DIRECT if name in pinned
+        ],
+        "declared_in_gemfile": declared_direct,
+        "pinned_dependencies": [
+            "%s %s" % (name, pinned[name]) for name in sorted(pinned)
+        ],
+        "root_licence": "MIT" if "MIT License" in licence else "unknown",
+        "copyleft_hits": copyleft,
+        "unknown_licences": unknown,
+        "spdx_table": table,
     }
-    problems = []
-    if gems:
-        problems.append(f"unexpected runtime gems declared: {gems}")
-    if "ruby:3.3.6-slim-bookworm" not in dockerfile:
-        problems.append("pinned ruby base image missing from Dockerfile")
-    for term in ("MIT License", "AI model training", "SPDX"):
-        if term not in licensing and term not in (ROOT / "LICENSE").read_text():
-            problems.append(f"provenance term missing: {term}")
-    declared = gemfile + dockerfile
-    if COPYLEFT.search(declared):
-        problems.append("copyleft term in declared dependencies")
-    (ROOT / "eval_logs/spdx_inventory.json").write_text(
-        json.dumps(inventory, indent=2) + "\n"
-    )
-    if problems:
-        for problem in problems:
-            print(f"spdx scan: FAIL {problem}")
-        return 1
-    print("spdx scan: 0 runtime gems, base ruby:3.3.6-slim-bookworm, "
-          "0 copyleft dependencies")
-    return 0
+    ok = (not copyleft and not unknown
+          and report["root_licence"] == "MIT"
+          and set(DIRECT) <= set(pinned)
+          and set(declared_direct) == set(DIRECT))
+    return report, ok
+
+
+def main(argv=None):
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--out-dir", default=None)
+    args = parser.parse_args(argv)
+    report, ok = build_inventory()
+    if args.out_dir:
+        out_dir = pathlib.Path(args.out_dir)
+        out_dir.mkdir(parents=True, exist_ok=True)
+        (out_dir / "spdx_inventory.json").write_text(
+            json.dumps(report, indent=2) + "\n", encoding="utf-8")
+    print("pinned gems: %s" % report["pinned_dependencies"])
+    print("root licence: %s, copyleft hits: %s, unknown: %s"
+          % (report["root_licence"], report["copyleft_hits"],
+             report["unknown_licences"]))
+    print("spdx scan: %s" % ("PASS" if ok else "FAIL"))
+    return 0 if ok else 1
 
 
 if __name__ == "__main__":

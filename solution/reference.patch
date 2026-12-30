@@ -1,13 +1,13 @@
 diff --git a/workspace/app/controllers/orders_controller.rb b/workspace/app/controllers/orders_controller.rb
-index 07080c7..3379202 100644
+index 99e8fad..3379202 100644
 --- a/workspace/app/controllers/orders_controller.rb
 +++ b/workspace/app/controllers/orders_controller.rb
 @@ -1,51 +1,20 @@
  # frozen_string_literal: true
  
--# Legacy monolith controller. Pricing, stock decrement, and status
--# changes all live here; the discount rule is copied into the helper
--# and the serializer as well. Refactor target for the candidate task.
+-# Orders controller for the depot monolith. Reservation calls,
+-# stock decrement, status changes, and the money rule are handled
+-# in this class together with the helper and serializer copies.
 +# Thin adapter over ReservationService and PricingPolicy. Routes,
 +# response fields, and totals match the legacy contract; the named
 +# status is added alongside the retained integer code.
@@ -87,20 +87,19 @@ index 07080c7..3379202 100644
 -  end
  end
 diff --git a/workspace/app/helpers/orders_helper.rb b/workspace/app/helpers/orders_helper.rb
-index e266fb6..f5c07ad 100644
+index 7e24cc3..f5c07ad 100644
 --- a/workspace/app/helpers/orders_helper.rb
 +++ b/workspace/app/helpers/orders_helper.rb
-@@ -1,8 +1,6 @@
+@@ -1,7 +1,6 @@
  # frozen_string_literal: true
  
--# HTML presentation helpers. The discount and tax rule below is a
--# second copy of the controller logic and must be unified by the
--# candidate refactor without changing the rendered total.
+-# HTML presentation helpers for order pages, including the
+-# discount and tax rule used to render the order total.
 +# HTML presentation helpers reading the shared PricingPolicy.
  class OrdersHelper
    def formatted_total(order)
      cents = total_cents(order[:lines])
-@@ -10,19 +8,11 @@ class OrdersHelper
+@@ -9,19 +8,11 @@ class OrdersHelper
    end
  
    def status_label(order)
@@ -157,15 +156,15 @@ index 0000000..3f88ff2
 +  end
 +end
 diff --git a/workspace/app/serializers/order_serializer.rb b/workspace/app/serializers/order_serializer.rb
-index 72a7ef1..c494573 100644
+index 31ae960..c494573 100644
 --- a/workspace/app/serializers/order_serializer.rb
 +++ b/workspace/app/serializers/order_serializer.rb
 @@ -1,8 +1,8 @@
  # frozen_string_literal: true
  
--# JSON contract for the depot partner API. Field names are frozen by
--# external consumers; the pricing rule here is a third copy of the
--# controller logic.
+-# JSON contract for the depot partner API. Field names are frozen
+-# by external consumers, and the total uses the discount and tax
+-# rule carried in this serializer.
 +# JSON contract for the depot partner API. Legacy field names are
 +# retained and the named status is added; totals come from
 +# PricingPolicy.
@@ -337,17 +336,14 @@ index 0000000..3fa7559
 +  end
 +end
 diff --git a/workspace/db/migrate/20260101000001_add_named_status_to_orders.rb b/workspace/db/migrate/20260101000001_add_named_status_to_orders.rb
-index 6a10ef7..2d00869 100644
+index ec21051..2d00869 100644
 --- a/workspace/db/migrate/20260101000001_add_named_status_to_orders.rb
 +++ b/workspace/db/migrate/20260101000001_add_named_status_to_orders.rb
-@@ -1,16 +1,43 @@
+@@ -1,13 +1,43 @@
  # frozen_string_literal: true
  
--# Migration stub shipped with the starting workspace. The candidate
--# implements a reversible backfill from integer status_code values to
--# named states, quarantining rows whose code has no mapping instead
--# of guessing, and reporting stored totals that disagree with the
--# pricing rule.
+-# Status migration entrypoint. The up and down methods currently
+-# report empty counts and leave order rows unchanged.
 +# Reversible backfill from integer status_code values to named
 +# states. Unmappable rows are quarantined with their original code
 +# preserved; stored totals that disagree with PricingPolicy are

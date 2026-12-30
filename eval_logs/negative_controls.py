@@ -2,6 +2,7 @@
 """Stage the reference solution, apply one sabotage patch per
 control, and confirm the verifier rejects each for its named
 reason. Exits 0 only when every control is rejected."""
+import os
 import pathlib
 import shutil
 import subprocess
@@ -20,12 +21,14 @@ CONTROLS = [
 def stage(dest):
     shutil.copytree(
         ROOT, dest,
-        ignore=shutil.ignore_patterns(".git", "__pycache__"),
+        ignore=shutil.ignore_patterns(".git", "__pycache__", "*.pyc"),
     )
 
 
 def run(cmd, cwd):
-    return subprocess.run(cmd, cwd=cwd, capture_output=True, text=True)
+    env = dict(os.environ)
+    env.pop("REQUIRE_LIVE_INFRA", None)
+    return subprocess.run(cmd, cwd=cwd, capture_output=True, text=True, env=env)
 
 
 def main():
@@ -36,13 +39,13 @@ def main():
             stage(work)
             applied = run(["bash", "solution/solve.sh"], work)
             if applied.returncode != 0:
-                print(f"CONTROL {name}: reference apply failed")
+                print("CONTROL %s: reference apply failed" % name)
                 failures += 1
                 continue
-            patch = ROOT / "eval_logs" / "negative" / f"{name}.patch"
+            patch = ROOT / "eval_logs" / "negative" / ("%s.patch" % name)
             sabotage = run(["patch", "-p1", "--silent", "-i", str(patch)], work)
             if sabotage.returncode != 0:
-                print(f"CONTROL {name}: sabotage patch failed to apply")
+                print("CONTROL %s: sabotage patch failed to apply" % name)
                 failures += 1
                 continue
             result = run(["ruby", "verifier/verify.rb"], work)
@@ -51,13 +54,16 @@ def main():
                 for line in result.stdout.splitlines()
             )
             if result.returncode != 0 and named:
-                print(f"CONTROL {name}: rejected as expected "
-                      f"(verifier exit {result.returncode}, named check failed)")
+                print("CONTROL %s: rejected as expected "
+                      "(verifier exit %d, named check failed)"
+                      % (name, result.returncode))
             else:
-                print(f"CONTROL {name}: NOT rejected "
-                      f"(verifier exit {result.returncode}, named={named})")
+                print("CONTROL %s: NOT rejected "
+                      "(verifier exit %d, named=%s)"
+                      % (name, result.returncode, named))
                 failures += 1
-    print(f"negative controls: {len(CONTROLS) - failures}/{len(CONTROLS)} rejected")
+    print("negative controls: %d/%d rejected"
+          % (len(CONTROLS) - failures, len(CONTROLS)))
     return 1 if failures else 0
 
 

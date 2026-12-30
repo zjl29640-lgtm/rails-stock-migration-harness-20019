@@ -1,0 +1,12 @@
+{
+  "id": "M4",
+  "title": "Live Postgres Redis HTTP stack and package compliance",
+  "depends_on": [
+    "M3"
+  ],
+  "checkpoint_dir": "checkpoints/m4",
+  "tests": [
+    "tests/test_live_integration.rb",
+    "tests/test_compliance.rb"
+  ]
+}

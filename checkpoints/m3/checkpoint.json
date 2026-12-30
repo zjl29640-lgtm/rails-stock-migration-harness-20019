@@ -1,0 +1,12 @@
+{
+  "id": "M3",
+  "title": "Public contract and operations modules",
+  "depends_on": [
+    "M2"
+  ],
+  "checkpoint_dir": "checkpoints/m3",
+  "tests": [
+    "tests/test_contract.rb",
+    "tests/test_operations.rb"
+  ]
+}

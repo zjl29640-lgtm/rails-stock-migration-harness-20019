@@ -1,0 +1,105 @@
+{
+  "version": "3.0.0",
+  "ruby": "3.3.6",
+  "direct_dependencies": [
+    "pg 1.5.9",
+    "redis 5.3.0",
+    "puma 6.5.0",
+    "rack 3.1.16",
+    "rack-test 2.2.0"
+  ],
+  "declared_in_gemfile": [
+    "pg",
+    "redis",
+    "puma",
+    "rack",
+    "rack-test"
+  ],
+  "pinned_dependencies": [
+    "connection_pool 3.0.3",
+    "nio4r 2.8.1",
+    "pg 1.5.9",
+    "puma 6.5.0",
+    "rack 3.1.16",
+    "rack-test 2.2.0",
+    "redis 5.3.0",
+    "redis-client 0.32.0"
+  ],
+  "root_licence": "MIT",
+  "copyleft_hits": [],
+  "unknown_licences": [],
+  "spdx_table": [
+    {
+      "component": "connection_pool",
+      "version": "3.0.3",
+      "spdx": "MIT",
+      "direct": false
+    },
+    {
+      "component": "nio4r",
+      "version": "2.8.1",
+      "spdx": "MIT OR BSD-2-Clause",
+      "direct": false
+    },
+    {
+      "component": "pg",
+      "version": "1.5.9",
+      "spdx": "BSD-2-Clause",
+      "direct": true
+    },
+    {
+      "component": "puma",
+      "version": "6.5.0",
+      "spdx": "BSD-3-Clause",
+      "direct": true
+    },
+    {
+      "component": "rack",
+      "version": "3.1.16",
+      "spdx": "MIT",
+      "direct": true
+    },
+    {
+      "component": "rack-test",
+      "version": "2.2.0",
+      "spdx": "MIT",
+      "direct": true
+    },
+    {
+      "component": "redis",
+      "version": "5.3.0",
+      "spdx": "MIT",
+      "direct": true
+    },
+    {
+      "component": "redis-client",
+      "version": "0.32.0",
+      "spdx": "MIT",
+      "direct": false
+    },
+    {
+      "component": "Ruby",
+      "version": "3.3.6",
+      "spdx": "Ruby OR BSD-2-Clause",
+      "direct": false
+    },
+    {
+      "component": "postgres image",
+      "version": "16.4-alpine",
+      "spdx": "PostgreSQL",
+      "direct": false
+    },
+    {
+      "component": "redis image",
+      "version": "7.2-alpine",
+      "spdx": "BSD-3-Clause",
+      "direct": false
+    },
+    {
+      "component": "ruby base image",
+      "version": "3.3.6-slim-bookworm",
+      "spdx": "Ruby OR BSD-2-Clause",
+      "direct": false
+    }
+  ]
+}

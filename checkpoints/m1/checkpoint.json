@@ -1,0 +1,10 @@
+{
+  "id": "M1",
+  "title": "Pricing policy and named status migration",
+  "depends_on": [],
+  "checkpoint_dir": "checkpoints/m1",
+  "tests": [
+    "tests/test_pricing.rb",
+    "tests/test_migration.rb"
+  ]
+}

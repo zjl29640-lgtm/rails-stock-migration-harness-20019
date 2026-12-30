@@ -1,2 +1,12 @@
 .git
 tmp/
+tests/
+verifier/
+solution/
+checkpoints/
+milestones/
+eval_logs/
+audit/
+verification/
+__pycache__/
+*.pyc

@@ -1,8 +1,0 @@
-{
-  "runtime_gems": [],
-  "base_image": "ruby:3.3.6-slim-bookworm",
-  "spdx": [
-    "Ruby OR BSD-2-Clause"
-  ],
-  "copyleft_dependencies": []
-}

@@ -1,7 +1,69 @@
+stage: reference expected: pass
+PASS pricing policy exists as the single money owner
+PASS pricing below discount tier
+PASS pricing five percent tier
+PASS pricing ten percent tier
+PASS pricing tax rounds half up
+PASS pricing discount floors to whole cents
+PASS pricing tier boundaries are inclusive
+PASS helper serializer and policy totals agree
+PASS money formatter renders and parses cents
+PASS named status mapping exists
+PASS migration backfills named states and quarantines code 9
+PASS migration reports stored total mismatch without rewriting
+PASS migration rollback restores codes and keeps new reservations
+PASS migration up is repeatable
+PASS reservation service exists as the stock owner
+PASS reservation allocates earliest expiry lot first
+PASS idempotent replay returns original and moves no stock
+PASS different idempotency keys create separate reservations
+PASS insufficient stock failure is atomic
+PASS cancel releases stock exactly once
+PASS application facade records audit and cache invalidation
+PASS json keeps frozen fields and gains named status
+PASS html shows named status and same total as json
+PASS order routes keep the four public endpoints
+PASS http health and catalog endpoints respond
+PASS http order json and html endpoints respond
+PASS http reservation create and cancel flow
+PASS http unknown path returns json 404
+PASS seed loads identical stock and totals twice
+PASS catalog search zones and listing pagination
+PASS lot inventory buckets preview and reconciliation
+PASS supplier directory lead times and incoming units
+PASS receiving adds a lot and closes the shipment
+PASS cycle count variance grading and application
+PASS reorder planner suggests cover for low stock
+PASS shipment planner waves and packing list
+PASS returns restock sellable and quarantine damaged
+PASS audit trail digest chain and outbox flow
+PASS import validator accepts fixture and rejects broken rows
+PASS report builder daily board reconciles
+PASS order and inventory queries filter and project
+PASS date pagination validation and config helpers
+PASS catalog helper and part serializer render stock
+PASS live configuration parsing for db and cache services
+PASS postgres driver syncs store and reads rows back
+PASS redis driver caches stock position with ttl
+PASS api service answers health and order over http
+PASS reservation flow persists to postgres and redis
+PASS puma and rack drivers load in the live image
+PASS gemfile pins real database cache and server drivers
+PASS dockerfile installs drivers and excludes evaluation trees
+PASS compose wires db cache api solve and verify internally
+PASS spdx inventory covers direct and transitive gems
+PASS licence and provenance grant are present
+PASS documentation describes drivers compose and contract
+PASS documentation has no banned punctuation forms
+tests: 56/56 passed
+tests: PASS
 PASS AC1 instruction and workspace present
 PASS AC1 extracted PricingPolicy and ReservationService exist
+PASS AC1 operations modules are wired through the facade
 PASS AC2 seed loads identical stock and totals twice
 PASS AC2 routes keep the four public endpoints
+PASS AC2 drivers pinned in gemfile and lockfile
+PASS AC2 compose wires db cache api and verify internally
 PASS AC3 pricing below discount tier
 PASS AC3 pricing five percent tier
 PASS AC3 pricing ten percent tier
@@ -17,7 +79,9 @@ PASS AC3 cancel releases stock exactly once
 PASS AC3 json keeps frozen fields and gains named status
 PASS AC3 html shows named status and same total as json
 PASS AC3 helper serializer and policy totals agree
+PASS AC3 receiving cycle count returns and audit flows
+PASS AC3 catalog reports and shipment planning reconcile
 PASS AC5 license and provenance grant present
-PASS AC5 no copyleft dependency declared
-verify: 21/21 checks passed
+PASS AC5 spdx inventory has no copyleft dependency
+verify: 26/26 checks passed
 verify: PASS

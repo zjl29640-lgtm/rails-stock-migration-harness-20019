@@ -1,8 +1,7 @@
 # frozen_string_literal: true
 
-# HTML presentation helpers. The discount and tax rule below is a
-# second copy of the controller logic and must be unified by the
-# candidate refactor without changing the rendered total.
+# HTML presentation helpers for order pages, including the
+# discount and tax rule used to render the order total.
 class OrdersHelper
   def formatted_total(order)
     cents = total_cents(order[:lines])

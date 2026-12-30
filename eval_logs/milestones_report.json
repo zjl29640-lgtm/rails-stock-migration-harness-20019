@@ -1,0 +1,25 @@
+{
+  "milestones": [
+    {
+      "id": "M1",
+      "passed": true,
+      "exit_code": 0
+    },
+    {
+      "id": "M2",
+      "passed": true,
+      "exit_code": 0
+    },
+    {
+      "id": "M3",
+      "passed": true,
+      "exit_code": 0
+    },
+    {
+      "id": "M4",
+      "passed": true,
+      "exit_code": 0
+    }
+  ],
+  "failures": 0
+}

@@ -1,8 +1,8 @@
 # frozen_string_literal: true
 
-# JSON contract for the depot partner API. Field names are frozen by
-# external consumers; the pricing rule here is a third copy of the
-# controller logic.
+# JSON contract for the depot partner API. Field names are frozen
+# by external consumers, and the total uses the discount and tax
+# rule carried in this serializer.
 class OrderSerializer
   def initialize(store)
     @store = store

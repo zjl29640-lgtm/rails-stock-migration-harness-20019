@@ -1,8 +1,8 @@
 # frozen_string_literal: true
 
-# Legacy monolith controller. Pricing, stock decrement, and status
-# changes all live here; the discount rule is copied into the helper
-# and the serializer as well. Refactor target for the candidate task.
+# Orders controller for the depot monolith. Reservation calls,
+# stock decrement, status changes, and the money rule are handled
+# in this class together with the helper and serializer copies.
 class OrdersController
   def initialize(store)
     @store = store

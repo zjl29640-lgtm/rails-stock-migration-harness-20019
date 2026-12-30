@@ -1,1 +1,257 @@
-{"orders":[{"currency":"EUR","customer_ref":"DEPOT-NORTH-01","id":101,"lines":[{"quantity":2,"sku":"PUMP-40","unit_price_cents":18500},{"quantity":1,"sku":"SEAL-KIT","unit_price_cents":4200}],"status_code":0,"total_cents":44496},{"currency":"EUR","customer_ref":"DEPOT-EAST-04","id":102,"lines":[{"quantity":10,"sku":"VALVE-9","unit_price_cents":6200}],"status_code":1,"total_cents":63000},{"currency":"EUR","customer_ref":"DEPOT-WEST-02","id":103,"lines":[{"quantity":1,"sku":"VALVE-9","unit_price_cents":6200}],"status_code":2,"total_cents":6696},{"currency":"EUR","customer_ref":"DEPOT-SOUTH-07","id":104,"lines":[{"quantity":1,"sku":"SEAL-KIT","unit_price_cents":4200}],"status_code":3,"total_cents":4536},{"currency":"EUR","customer_ref":"DEPOT-NORTH-09","id":105,"lines":[{"quantity":1,"sku":"PUMP-40","unit_price_cents":18500}],"status_code":9,"total_cents":19980}],"parts":[{"lots":[{"expires_on":"2026-03-01","lot_id":"L-A","quantity":6},{"expires_on":"2026-06-01","lot_id":"L-B","quantity":8}],"name":"Harbour coolant pump, 40 mm flange","on_hand":14,"sku":"PUMP-40"},{"lots":[{"expires_on":"2026-09-15","lot_id":"L-C","quantity":20}],"name":"Brass gate valve, 9 bar","on_hand":20,"sku":"VALVE-9"},{"lots":[{"expires_on":"2026-02-10","lot_id":"L-D","quantity":3}],"name":"Pump seal replacement kit","on_hand":3,"sku":"SEAL-KIT"}]}
+{
+  "orders": [
+    {
+      "currency": "EUR",
+      "customer_ref": "DEPOT-NORTH-01",
+      "id": 101,
+      "lines": [
+        {
+          "quantity": 2,
+          "sku": "PUMP-40",
+          "unit_price_cents": 18500
+        },
+        {
+          "quantity": 1,
+          "sku": "SEAL-KIT",
+          "unit_price_cents": 4200
+        }
+      ],
+      "status_code": 0,
+      "total_cents": 44496
+    },
+    {
+      "currency": "EUR",
+      "customer_ref": "DEPOT-EAST-04",
+      "id": 102,
+      "lines": [
+        {
+          "quantity": 10,
+          "sku": "VALVE-9",
+          "unit_price_cents": 6200
+        }
+      ],
+      "status_code": 1,
+      "total_cents": 63000
+    },
+    {
+      "currency": "EUR",
+      "customer_ref": "DEPOT-WEST-02",
+      "id": 103,
+      "lines": [
+        {
+          "quantity": 1,
+          "sku": "VALVE-9",
+          "unit_price_cents": 6200
+        }
+      ],
+      "status_code": 2,
+      "total_cents": 6696
+    },
+    {
+      "currency": "EUR",
+      "customer_ref": "DEPOT-SOUTH-07",
+      "id": 104,
+      "lines": [
+        {
+          "quantity": 1,
+          "sku": "SEAL-KIT",
+          "unit_price_cents": 4200
+        }
+      ],
+      "status_code": 3,
+      "total_cents": 4536
+    },
+    {
+      "currency": "EUR",
+      "customer_ref": "DEPOT-NORTH-09",
+      "id": 105,
+      "lines": [
+        {
+          "quantity": 1,
+          "sku": "PUMP-40",
+          "unit_price_cents": 18500
+        }
+      ],
+      "status_code": 9,
+      "total_cents": 19980
+    },
+    {
+      "currency": "EUR",
+      "customer_ref": "DEPOT-EAST-04",
+      "id": 106,
+      "lines": [
+        {
+          "quantity": 4,
+          "sku": "HOSE-25",
+          "unit_price_cents": 3800
+        }
+      ],
+      "status_code": 0,
+      "total_cents": 16416
+    }
+  ],
+  "parts": [
+    {
+      "lots": [
+        {
+          "expires_on": "2026-03-01",
+          "lot_id": "L-A",
+          "quantity": 6
+        },
+        {
+          "expires_on": "2026-06-01",
+          "lot_id": "L-B",
+          "quantity": 8
+        }
+      ],
+      "name": "Harbour coolant pump, 40 mm flange",
+      "on_hand": 14,
+      "reorder_point": 6,
+      "sku": "PUMP-40",
+      "supplier_ref": "SUP-MARINE",
+      "unit_cost_cents": 12000,
+      "zone": "A1"
+    },
+    {
+      "lots": [
+        {
+          "expires_on": "2026-09-15",
+          "lot_id": "L-C",
+          "quantity": 20
+        }
+      ],
+      "name": "Brass gate valve, 9 bar",
+      "on_hand": 20,
+      "reorder_point": 8,
+      "sku": "VALVE-9",
+      "supplier_ref": "SUP-VALVE",
+      "unit_cost_cents": 3900,
+      "zone": "B2"
+    },
+    {
+      "lots": [
+        {
+          "expires_on": "2026-02-10",
+          "lot_id": "L-D",
+          "quantity": 3
+        }
+      ],
+      "name": "Pump seal replacement kit",
+      "on_hand": 3,
+      "reorder_point": 4,
+      "sku": "SEAL-KIT",
+      "supplier_ref": "SUP-MARINE",
+      "unit_cost_cents": 2100,
+      "zone": "A1"
+    },
+    {
+      "lots": [
+        {
+          "expires_on": "2027-01-20",
+          "lot_id": "L-E",
+          "quantity": 18
+        },
+        {
+          "expires_on": "2027-05-11",
+          "lot_id": "L-F",
+          "quantity": 24
+        }
+      ],
+      "name": "Reinforced dock hose, 25 mm",
+      "on_hand": 42,
+      "reorder_point": 12,
+      "sku": "HOSE-25",
+      "supplier_ref": "SUP-DOCK",
+      "unit_cost_cents": 1450,
+      "zone": "C3"
+    },
+    {
+      "lots": [
+        {
+          "expires_on": "2026-04-18",
+          "lot_id": "L-G",
+          "quantity": 9
+        }
+      ],
+      "name": "Fuel filter cartridge, size 7",
+      "on_hand": 9,
+      "reorder_point": 10,
+      "sku": "FILTER-7",
+      "supplier_ref": "SUP-VALVE",
+      "unit_cost_cents": 980,
+      "zone": "B2"
+    }
+  ],
+  "returns": [
+    {
+      "actor": "returns",
+      "condition": "sellable",
+      "id": 301,
+      "order_id": 103,
+      "quantity": 1,
+      "sku": "VALVE-9",
+      "status": "awaiting_inspection"
+    },
+    {
+      "actor": "returns",
+      "condition": "damaged",
+      "id": 302,
+      "order_id": 104,
+      "quantity": 1,
+      "sku": "SEAL-KIT",
+      "status": "awaiting_inspection"
+    }
+  ],
+  "shipments": [
+    {
+      "expected_on": "2026-01-12",
+      "id": "SHP-201",
+      "quantity": 12,
+      "received_quantity": 0,
+      "sku": "SEAL-KIT",
+      "status": "in_transit",
+      "supplier_ref": "SUP-MARINE"
+    },
+    {
+      "expected_on": "2026-01-15",
+      "id": "SHP-202",
+      "quantity": 15,
+      "received_quantity": 5,
+      "sku": "FILTER-7",
+      "status": "in_transit",
+      "supplier_ref": "SUP-VALVE"
+    },
+    {
+      "expected_on": "2025-12-20",
+      "id": "SHP-203",
+      "quantity": 20,
+      "received_quantity": 20,
+      "sku": "HOSE-25",
+      "status": "received",
+      "supplier_ref": "SUP-DOCK"
+    }
+  ],
+  "suppliers": [
+    {
+      "currency": "EUR",
+      "lead_days": 6,
+      "name": "Marine Parts Cooperative",
+      "ref": "SUP-MARINE",
+      "reliability_permille": 940
+    },
+    {
+      "currency": "EUR",
+      "lead_days": 9,
+      "name": "Valve and Fitting Works",
+      "ref": "SUP-VALVE",
+      "reliability_permille": 910
+    },
+    {
+      "currency": "EUR",
+      "lead_days": 4,
+      "name": "Dockside Supply Group",
+      "ref": "SUP-DOCK",
+      "reliability_permille": 965
+    }
+  ]
+}
