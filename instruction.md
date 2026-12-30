@@ -15,7 +15,11 @@ direct and transitive gem is pinned in `workspace/Gemfile.lock`.
 The Dockerfile installs build tools and the Postgres client
 headers, runs `bundle install` from the lockfile, and copies only
 the workspace, fixtures, schema, and package documents into the
-image.
+image. The image also installs Python 3 with the operations
+package in `src/`: pg8000 1.31.2 and redis 5.2.1 plus every
+transitive pin in `requirements.lock` are installed with pip at
+build time, and the build imports `pg8000.dbapi` and `redis` to
+prove the drivers load.
 
 `docker compose` starts five services on an internal network.
 The db service runs postgres:16.4-alpine with the schema in
@@ -28,7 +32,14 @@ read only plus the behaviour tests and verifier, then runs the
 full suite across the container boundary against db, cache, and
 api. Environment variables DATABASE_URL and REDIS_URL carry the
 service addresses; ConfigLoader parses them and the gateways in
-`workspace/app/infrastructure/` own the driver calls.
+`workspace/app/infrastructure/` own the driver calls. The verify
+service then runs the Python operations checks from `src/` across
+the same network: the unit suite in `tests/test_depot_ops.py`, a
+live probe over Postgres, Redis, and the api health route, a stock
+snapshot sync from depot_parts into Redis with readback, a
+reservation audit over the mirrored tables, a cache warmup, and a
+health aggregation. With REQUIRE_LIVE_INFRA set, any failed probe
+check fails verification.
 
 ## Starting state
 
@@ -91,7 +102,11 @@ them.
    installed from the lockfile, the api service keeps answering
    `/health` with database and cache status, stock positions
    keep flowing through the Redis cache, and the working set
-   keeps mirroring into the Postgres depot tables.
+   keeps mirroring into the Postgres depot tables. The Python
+   operations package keeps its pg8000 and redis drivers pinned
+   in `requirements.lock`, and its probe, snapshot, audit,
+   warmup, and health commands keep passing against the live
+   db, cache, and api services.
 
 ## Acceptance
 
@@ -113,6 +128,8 @@ Local commands:
 ```bash
 ruby tests/run_all.rb
 ruby verifier/verify.rb
+python3 -B -m unittest tests.test_depot_ops
+python3 -B -m src.cli probe --json
 docker compose build
 docker compose run --rm verify
 ```

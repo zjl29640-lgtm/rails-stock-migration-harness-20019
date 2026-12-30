@@ -92,4 +92,38 @@ test "documentation has no banned punctuation forms" do
   end
 end
 
+test "python operations drivers are pinned and installed" do
+  lock = read_root("requirements.lock")
+  assert_includes lock, "pg8000==1.31.2"
+  assert_includes lock, "redis==5.2.1"
+  %w[asn1crypto python-dateutil scramp tzdata].each do |name|
+    assert_includes lock, "#{name}=="
+  end
+  dockerfile = read_root("Dockerfile")
+  assert_includes dockerfile, "python3"
+  assert_includes dockerfile, "pip install"
+  assert_includes dockerfile, "requirements.lock"
+  assert_includes dockerfile, "import pg8000.dbapi"
+  assert_includes dockerfile, "import redis"
+  assert_includes dockerfile, "COPY src ./src"
+  pg_gateway = read_root("src/pg_gateway.py")
+  redis_gateway = read_root("src/redis_gateway.py")
+  assert_includes pg_gateway, "pg8000.dbapi.connect"
+  assert_includes redis_gateway, "redis.Redis"
+end
+
+test "compose verify runs the python live probe" do
+  compose = read_root("docker-compose.yml")
+  assert_includes compose, "python3 -B -m src.cli probe"
+  assert_includes compose, "python3 -B -m unittest tests.test_depot_ops"
+  assert_includes compose, "./src:/app/src:ro"
+  inventory = JSON.parse(read_root("spdx_inventory.json"))
+  python_names = inventory["spdx_table"]
+    .select { |row| row["ecosystem"] == "python" }
+    .map { |row| row["component"] }
+  %w[pg8000 redis asn1crypto scramp python-dateutil tzdata].each do |name|
+    assert_includes python_names, name
+  end
+end
+
 exit DepotTest.run if __FILE__ == $PROGRAM_NAME

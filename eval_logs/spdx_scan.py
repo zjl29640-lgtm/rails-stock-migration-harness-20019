@@ -24,6 +24,15 @@ GEM_LICENCES = {
     "rack-test": "MIT",
 }
 DIRECT = ("pg", "redis", "puma", "rack", "rack-test")
+PYTHON_LICENCES = {
+    "asn1crypto": "MIT",
+    "pg8000": "BSD-3-Clause",
+    "python-dateutil": "Apache-2.0 OR BSD-3-Clause",
+    "redis": "MIT",
+    "scramp": "BSD-3-Clause",
+    "tzdata": "Apache-2.0",
+}
+DIRECT_PYTHON = ("pg8000", "redis")
 COPYLEFT = re.compile(r"\b(GPL|AGPL|LGPL)\b")
 
 
@@ -44,6 +53,21 @@ def pinned_gems():
     return specs
 
 
+def pinned_python():
+    lock_path = ROOT / "requirements.lock"
+    if not lock_path.exists():
+        return {}
+    specs = {}
+    for line in lock_path.read_text(encoding="utf-8").splitlines():
+        line = line.strip()
+        if not line or line.startswith("#"):
+            continue
+        match = re.match(r"^([A-Za-z0-9_\-]+)==([^\s;]+)$", line)
+        if match:
+            specs[match.group(1)] = match.group(2)
+    return specs
+
+
 def direct_gems():
     gemfile = (ROOT / "workspace/Gemfile").read_text(encoding="utf-8")
     return re.findall(r'^gem "([^"]+)"', gemfile, re.M)
@@ -51,6 +75,7 @@ def direct_gems():
 
 def build_inventory():
     pinned = pinned_gems()
+    pinned_py = pinned_python()
     declared_direct = direct_gems()
     table = []
     for name in sorted(pinned):
@@ -59,18 +84,28 @@ def build_inventory():
             "version": pinned[name],
             "spdx": GEM_LICENCES.get(name, "unknown"),
             "direct": name in DIRECT,
+            "ecosystem": "ruby",
+        })
+    for name in sorted(pinned_py):
+        table.append({
+            "component": name,
+            "version": pinned_py[name],
+            "spdx": PYTHON_LICENCES.get(name, "unknown"),
+            "direct": name in DIRECT_PYTHON,
+            "ecosystem": "python",
         })
     table.extend([
         {"component": "Ruby", "version": "3.3.6",
-         "spdx": "Ruby OR BSD-2-Clause", "direct": False},
+         "spdx": "Ruby OR BSD-2-Clause", "direct": False, "ecosystem": "runtime"},
         {"component": "postgres image", "version": "16.4-alpine",
-         "spdx": "PostgreSQL", "direct": False},
+         "spdx": "PostgreSQL", "direct": False, "ecosystem": "image"},
         {"component": "redis image", "version": "7.2-alpine",
-         "spdx": "BSD-3-Clause", "direct": False},
+         "spdx": "BSD-3-Clause", "direct": False, "ecosystem": "image"},
         {"component": "ruby base image", "version": "3.3.6-slim-bookworm",
-         "spdx": "Ruby OR BSD-2-Clause", "direct": False},
+         "spdx": "Ruby OR BSD-2-Clause", "direct": False, "ecosystem": "runtime"},
     ])
     unknown = [name for name in pinned if name not in GEM_LICENCES]
+    unknown += [name for name in pinned_py if name not in PYTHON_LICENCES]
     copyleft = [row["component"] for row in table
                 if COPYLEFT.search(row["spdx"])]
     licence = (ROOT / "LICENSE").read_text(encoding="utf-8")
@@ -81,6 +116,13 @@ def build_inventory():
             "%s %s" % (name, pinned[name]) for name in DIRECT if name in pinned
         ],
         "declared_in_gemfile": declared_direct,
+        "python_direct_dependencies": [
+            "%s==%s" % (name, pinned_py[name])
+            for name in DIRECT_PYTHON if name in pinned_py
+        ],
+        "python_pinned_dependencies": [
+            "%s==%s" % (name, pinned_py[name]) for name in sorted(pinned_py)
+        ],
         "pinned_dependencies": [
             "%s %s" % (name, pinned[name]) for name in sorted(pinned)
         ],
@@ -92,7 +134,8 @@ def build_inventory():
     ok = (not copyleft and not unknown
           and report["root_licence"] == "MIT"
           and set(DIRECT) <= set(pinned)
-          and set(declared_direct) == set(DIRECT))
+          and set(declared_direct) == set(DIRECT)
+          and set(DIRECT_PYTHON) <= set(pinned_py))
     return report, ok
 
 
@@ -107,6 +150,7 @@ def main(argv=None):
         (out_dir / "spdx_inventory.json").write_text(
             json.dumps(report, indent=2) + "\n", encoding="utf-8")
     print("pinned gems: %s" % report["pinned_dependencies"])
+    print("pinned python: %s" % report["python_pinned_dependencies"])
     print("root licence: %s, copyleft hits: %s, unknown: %s"
           % (report["root_licence"], report["copyleft_hits"],
              report["unknown_licences"]))

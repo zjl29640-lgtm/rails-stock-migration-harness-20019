@@ -15,6 +15,18 @@
     "rack",
     "rack-test"
   ],
+  "python_direct_dependencies": [
+    "pg8000==1.31.2",
+    "redis==5.2.1"
+  ],
+  "python_pinned_dependencies": [
+    "asn1crypto==1.5.1",
+    "pg8000==1.31.2",
+    "python-dateutil==4.0.0",
+    "redis==5.2.1",
+    "scramp==1.5.0",
+    "tzdata==2026.6"
+  ],
   "pinned_dependencies": [
     "connection_pool 3.0.3",
     "nio4r 2.8.1",
@@ -33,73 +45,127 @@
       "component": "connection_pool",
       "version": "3.0.3",
       "spdx": "MIT",
-      "direct": false
+      "direct": false,
+      "ecosystem": "ruby"
     },
     {
       "component": "nio4r",
       "version": "2.8.1",
       "spdx": "MIT OR BSD-2-Clause",
-      "direct": false
+      "direct": false,
+      "ecosystem": "ruby"
     },
     {
       "component": "pg",
       "version": "1.5.9",
       "spdx": "BSD-2-Clause",
-      "direct": true
+      "direct": true,
+      "ecosystem": "ruby"
     },
     {
       "component": "puma",
       "version": "6.5.0",
       "spdx": "BSD-3-Clause",
-      "direct": true
+      "direct": true,
+      "ecosystem": "ruby"
     },
     {
       "component": "rack",
       "version": "3.1.16",
       "spdx": "MIT",
-      "direct": true
+      "direct": true,
+      "ecosystem": "ruby"
     },
     {
       "component": "rack-test",
       "version": "2.2.0",
       "spdx": "MIT",
-      "direct": true
+      "direct": true,
+      "ecosystem": "ruby"
     },
     {
       "component": "redis",
       "version": "5.3.0",
       "spdx": "MIT",
-      "direct": true
+      "direct": true,
+      "ecosystem": "ruby"
     },
     {
       "component": "redis-client",
       "version": "0.32.0",
       "spdx": "MIT",
-      "direct": false
+      "direct": false,
+      "ecosystem": "ruby"
+    },
+    {
+      "component": "asn1crypto",
+      "version": "1.5.1",
+      "spdx": "MIT",
+      "direct": false,
+      "ecosystem": "python"
+    },
+    {
+      "component": "pg8000",
+      "version": "1.31.2",
+      "spdx": "BSD-3-Clause",
+      "direct": true,
+      "ecosystem": "python"
+    },
+    {
+      "component": "python-dateutil",
+      "version": "4.0.0",
+      "spdx": "Apache-2.0 OR BSD-3-Clause",
+      "direct": false,
+      "ecosystem": "python"
+    },
+    {
+      "component": "redis",
+      "version": "5.2.1",
+      "spdx": "MIT",
+      "direct": true,
+      "ecosystem": "python"
+    },
+    {
+      "component": "scramp",
+      "version": "1.5.0",
+      "spdx": "BSD-3-Clause",
+      "direct": false,
+      "ecosystem": "python"
+    },
+    {
+      "component": "tzdata",
+      "version": "2026.6",
+      "spdx": "Apache-2.0",
+      "direct": false,
+      "ecosystem": "python"
     },
     {
       "component": "Ruby",
       "version": "3.3.6",
       "spdx": "Ruby OR BSD-2-Clause",
-      "direct": false
+      "direct": false,
+      "ecosystem": "runtime"
     },
     {
       "component": "postgres image",
       "version": "16.4-alpine",
       "spdx": "PostgreSQL",
-      "direct": false
+      "direct": false,
+      "ecosystem": "image"
     },
     {
       "component": "redis image",
       "version": "7.2-alpine",
       "spdx": "BSD-3-Clause",
-      "direct": false
+      "direct": false,
+      "ecosystem": "image"
     },
     {
       "component": "ruby base image",
       "version": "3.3.6-slim-bookworm",
       "spdx": "Ruby OR BSD-2-Clause",
-      "direct": false
+      "direct": false,
+      "ecosystem": "runtime"
     }
   ]
 }

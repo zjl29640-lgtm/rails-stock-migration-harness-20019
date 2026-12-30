@@ -9,6 +9,8 @@ environment:
   dockerfile: Dockerfile
   compose: docker-compose.yml
   workspace: workspace
+  operations_package: src
+  python_requirements: requirements.lock
   network: internal
   services:
     - db
@@ -24,6 +26,8 @@ solution:
 tests:
   directory: tests
   runner: ruby tests/run_all.rb
+  python_runner: python3 -B -m unittest tests.test_depot_ops
+  live_probe: python3 -B -m src.cli probe --json
   live_runner: docker compose run --rm verify
   verifier: verifier/verify.rb
 milestones:

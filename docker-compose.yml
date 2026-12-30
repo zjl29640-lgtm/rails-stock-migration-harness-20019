@@ -68,6 +68,8 @@ services:
       API_BASE_URL: http://api:8080
     volumes:
       - ./workspace:/app/workspace
+      - ./src:/app/src:ro
+      - ./requirements.lock:/app/requirements.lock:ro
     depends_on:
       db:
         condition: service_healthy
@@ -92,6 +94,8 @@ services:
       REQUIRE_LIVE_INFRA: "1"
     volumes:
       - ./workspace:/app/workspace:ro
+      - ./src:/app/src:ro
+      - ./requirements.lock:/app/requirements.lock:ro
       - ./tests:/app/tests:ro
       - ./verifier:/app/verifier:ro
     depends_on:
@@ -103,7 +107,7 @@ services:
         condition: service_healthy
     networks:
       - internal
-    command: ["bundle", "exec", "ruby", "tests/run_all.rb"]
+    command: ["sh", "-c", "bundle exec ruby tests/run_all.rb && python3 -B -m unittest tests.test_depot_ops && python3 -B -m src.cli probe --json && python3 -B -m src.cli snapshot --json && python3 -B -m src.cli audit --json && python3 -B -m src.cli warmup --json && python3 -B -m src.cli health --json"]
 
 networks:
   internal:

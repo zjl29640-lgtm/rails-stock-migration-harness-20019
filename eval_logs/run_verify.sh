@@ -78,6 +78,20 @@ normalise < "$WORK/negative.out" > "$EVIDENCE/negative_suite.txt"
 cat "$EVIDENCE/negative_suite.txt"
 [ "$code" -ne 0 ] && STATUS=1
 
+echo "== python operations package tests =="
+if python3 -B -c "import pg8000.dbapi, redis" 2>/dev/null; then
+  python3 -B -m unittest tests.test_depot_ops > "$WORK/python.out" 2>&1
+  code=$?
+  tail -4 "$WORK/python.out"
+  [ "$code" -ne 0 ] && STATUS=1
+  python3 -B -m src.cli probe --json > "$WORK/probe.out" 2>&1
+  code=$?
+  grep -E '"ok"|"skipped"' "$WORK/probe.out" | head -2
+  [ "$code" -ne 0 ] && STATUS=1
+else
+  echo "python drivers not installed in this shell; compose verify installs pg8000 and redis from requirements.lock and runs the probe live"
+fi
+
 echo "== milestone checkpoint replay on reference stage =="
 (cd "$WORK/reference" && python3 -B eval_logs/milestone_replay.py --out-dir "$EVIDENCE") > "$WORK/milestones.out" 2>&1
 code=$?
