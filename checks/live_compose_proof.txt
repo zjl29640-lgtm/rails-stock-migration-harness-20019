@@ -10,59 +10,174 @@
 - runner: live_docker_compose
 - verify_rc: 1
 - tail:
-er v3live20019nop-db-1 Healthy 
- Image rails-stock-migration-harness:3.0.0 Building 
- Image rails-stock-migration-harness:3.0.0 Built 
- Container v3live20019nop-cache-1 Waiting 
+nop-api-1 Started 
  Container v3live20019nop-api-1 Waiting 
  Container v3live20019nop-db-1 Waiting 
- Container v3live20019nop-api-1 Healthy 
- Container v3live20019nop-db-1 Healthy 
+ Container v3live20019nop-cache-1 Waiting 
  Container v3live20019nop-cache-1 Healthy 
- Container v3live20019nop-verify-run-2d3985fc27ee Creating 
- Container v3live20019nop-verify-run-2d3985fc27ee Created
+ Container v3live20019nop-db-1 Healthy 
+ Container v3live20019nop-api-1 Healthy 
+ Container v3live20019nop-verify-run-a8f789f6b265 Creating 
+ Container v3live20019nop-verify-run-a8f789f6b265 Created
+--- STDOUT ---
+elpers
+PASS catalog helper and part serializer render stock
+PASS live configuration parsing for db and cache services
+FAIL postgres driver syncs store and reads rows back (RuntimeError: expected "pending", got nil)
+PASS redis driver caches stock position with ttl
+PASS api service answers health and order over http
+FAIL reservation flow persists to postgres and redis (RuntimeError: expected "reserved", got nil)
+PASS puma and rack drivers load in the live image
+PASS gemfile pins real database cache and server drivers
+PASS dockerfile installs drivers and excludes evaluation trees
+PASS compose wires db cache api solve and verify internally
+PASS spdx inventory covers direct and transitive gems
+PASS licence and provenance grant are present
+PASS documentation describes drivers compose and contract
+PASS documentation has no banned punctuation forms
+PASS python operations drivers are pinned and installed
+PASS compose verify runs the python live probe
+tests: 33/58 passed
+tests: FAIL (25 failing)
 
 ## Oracle Reference Solution
 - runner: live_docker_compose
 - verify_rc: 0
 - live_pg_proof:
 4
-15
+16
 - live_redis_proof:
 16
-total_commands_processed:129
+total_commands_processed:146
 keyspace_hits:37
 keyspace_misses:1
 - tail:
-er v3live20019oracle-api-1 Waiting 
- Container v3live20019oracle-db-1 Waiting 
- Container v3live20019oracle-cache-1 Waiting 
+Waiting 
  Container v3live20019oracle-cache-1 Healthy 
- Container v3live20019oracle-api-1 Healthy 
  Container v3live20019oracle-db-1 Healthy 
- Container v3live20019oracle-verify-run-5b0d9c80ce0a Creating 
- Container v3live20019oracle-verify-run-5b0d9c80ce0a Created 
+ Container v3live20019oracle-api-1 Healthy 
+ Container v3live20019oracle-verify-run-ec076020e93c Creating 
+ Container v3live20019oracle-verify-run-ec076020e93c Created 
 ...................
 ----------------------------------------------------------------------
-Ran 19 tests in 0.009s
+Ran 19 tests in 0.023s
 
 OK
+--- STDOUT ---
+    "depot_parts": 5,
+            "depot_reservations": 1
+          }
+        },
+        "name": "postgres",
+        "status": "pass"
+      },
+      {
+        "detail": {
+          "health": {
+            "cache": "ok",
+            "db_index": 0,
+            "host": "cache"
+          },
+          "key": "depot:probe:3eb2a59191e1",
+          "ttl_seconds": 30
+        },
+        "name": "redis",
+        "status": "pass"
+      },
+      {
+        "detail": {
+          "cache": {
+            "cache": "ok"
+          },
+          "database": {
+            "database": "ok",
+            "probe": 1
+          },
+          "status": "ok",
+          "url": "http://api:8080/health"
+        },
+        "name": "api",
+        "status": "pass"
+      }
+    ],
+    "failed": [],
+    "generated_at": "2026-12-31T07:17:13Z",
+    "ok": true,
+    "passed": [
+      "postgres",
+      "redis",
+      "api"
+    ],
+    "require_live_infra": true,
+    "skipped": []
+  },
+  "require_live_infra": true,
+  "status": "ok"
+}
 
 ## Alternative Independent Solution
 - runner: live_docker_compose
 - verify_rc: 0
 - tail:
-ss:3.0.0 Built 
- Container v3live20019alt-db-1 Waiting 
- Container v3live20019alt-cache-1 Waiting 
- Container v3live20019alt-api-1 Waiting 
- Container v3live20019alt-db-1 Healthy 
+019alt-cache-1 Waiting 
  Container v3live20019alt-cache-1 Healthy 
+ Container v3live20019alt-db-1 Healthy 
  Container v3live20019alt-api-1 Healthy 
- Container v3live20019alt-verify-run-adb499a98b63 Creating 
- Container v3live20019alt-verify-run-adb499a98b63 Created 
+ Container v3live20019alt-verify-run-6b11c2aeed04 Creating 
+ Container v3live20019alt-verify-run-6b11c2aeed04 Created 
 ...................
 ----------------------------------------------------------------------
 Ran 19 tests in 0.010s
 
 OK
+--- STDOUT ---
+    "depot_parts": 5,
+            "depot_reservations": 1
+          }
+        },
+        "name": "postgres",
+        "status": "pass"
+      },
+      {
+        "detail": {
+          "health": {
+            "cache": "ok",
+            "db_index": 0,
+            "host": "cache"
+          },
+          "key": "depot:probe:4ebd88942750",
+          "ttl_seconds": 30
+        },
+        "name": "redis",
+        "status": "pass"
+      },
+      {
+        "detail": {
+          "cache": {
+            "cache": "ok"
+          },
+          "database": {
+            "database": "ok",
+            "probe": 1
+          },
+          "status": "ok",
+          "url": "http://api:8080/health"
+        },
+        "name": "api",
+        "status": "pass"
+      }
+    ],
+    "failed": [],
+    "generated_at": "2026-12-31T07:18:12Z",
+    "ok": true,
+    "passed": [
+      "postgres",
+      "redis",
+      "api"
+    ],
+    "require_live_infra": true,
+    "skipped": []
+  },
+  "require_live_infra": true,
+  "status": "ok"
+}

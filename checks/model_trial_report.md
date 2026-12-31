@@ -12,11 +12,11 @@ This trial ran an independent external AI model (`gpt-6.3-astra` via OpenAI Code
 | 2 | blind_model_attempt_M2 | gpt-6.3-astra | 18649 / 50 | 5.174 s | edited 0 file(s) |
 | 3 | blind_model_attempt_M3 | gpt-6.3-astra | 20268 / 61 | 4.829 s | edited 0 file(s) |
 | 4 | blind_model_attempt_M4 | gpt-6.3-astra | 20177 / 3470 | 73.669 s | edited 2 file(s) |
-| 5 | blind_model_live_grading | gpt-6.3-astra (cumulative clean-room diff) | 0 / 0 | 25.129 s | exit 1;  Container v3live20019blind-verify-run-3f2263b99d11 Creating  |  Container v3live20019blind-verify-run-3f2263b99d11 Created |
+| 5 | blind_model_live_grading | gpt-6.3-astra (cumulative clean-room diff) | 0 / 0 | 31.693 s | exit 1; tests: 33/58 passed / tests: FAIL (25 failing) |
 
 ## Calibration Summary
 
 - Total API-metered tokens consumed: `78358` input tokens, `3620` output tokens.
 - Distinct files modified autonomously by the blind model: `2` (`eval_logs/spdx_scan.py, src/health.py`).
 - Complete unified diff preserved in `checks/model_trial_diff.patch` (`2007` bytes), verified clean with `git apply --check`.
-- Final blind model live grading outcome: `exit 1` (`exit 1;  Container v3live20019blind-verify-run-3f2263b99d11 Creating  |  Container v3live20019blind-verify-run-3f2263b99d11 Created`).
+- Final blind model live grading outcome: `exit 1` (`exit 1; tests: 33/58 passed | tests: FAIL (25 failing)`).
